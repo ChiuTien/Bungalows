@@ -5,11 +5,6 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-<<<<<<< HEAD
-use Bungalows\Annulation;
-use Bungalows\CalculateurDevis;
-use Bungalows\ReservationSecurisee;
-=======
 use Bungalows\DateController;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
@@ -17,7 +12,6 @@ use Bungalows\RemiseFidelite;
 use Bungalows\Util;
 use Bungalows\UtilDate;
 use Bungalows\Validite;
->>>>>>> 4c5d5c14b340f740e9cf988ef0e81d2b93277548
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -68,9 +62,6 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function (): void {
     $d = demande();
     $jour = jourDuFormulaire();
-<<<<<<< HEAD
-    $resultat = CalculateurDevis::calculer(Base::ouvrir(), $d, $jour);
-=======
     $db = Base::ouvrir();
     $erreurs = [];
     $resultat = null;
@@ -124,7 +115,6 @@ Flight::route('POST /devis', function (): void {
             }
         }
     }
->>>>>>> 4c5d5c14b340f740e9cf988ef0e81d2b93277548
 
     if ($erreurs === []) {
         $detail = [];
@@ -200,13 +190,7 @@ Flight::route('POST /devis', function (): void {
         'saisie' => $d,
         'jour' => $jour,
         'resultat' => $resultat,
-<<<<<<< HEAD
-        'message' => $resultat['erreurs'] === []
-            ? ['type' => 'ok', 'texte' => 'Devis calculé']
-            : null,
-=======
         'message' => $message,
->>>>>>> 4c5d5c14b340f740e9cf988ef0e81d2b93277548
     ]);
 });
 
