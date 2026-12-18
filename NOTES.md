@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1 , R3 | R2 , R4|
-| 2 | | R5 à R12 : calcul du devis et branchement dans `POST /devis` |
+| 2 | R8 à R12 : remises, taxe et acompte (`RemiseFidelite`, tables `remise` et `taxe_sejour`) | R5 à R7 : saisons, week-end et séjour minimal (`UtilDate`, `Util`) ; branchement du calcul complet dans `POST /devis` |
 | 3 | | |
 
 ## Architecture choisie
@@ -77,6 +77,7 @@
 ## Bogue le plus instructif
 
 - **Symptôme :** le résultat affichait encore un net provisoire, sans remise de fidélité, taxe ni acompte.
-- **Cause :** les méthodes R9-R12 existaient, mais n'étaient pas appelées par `POST /devis` ; les tables de remise et de taxe n'étaient pas présentes dans toutes les bases locales.
+- **Cause :** les méthodes R9-R12 existaient, mais n'étaient pas appelées par `POST /devis`.
+- **Cause complémentaire :** les tables de remise et de taxe n'étaient pas présentes dans toutes les bases locales.
 - **Correction :** injecter la connexion PDO dans `RemiseFidelite`, appeler les calculs dans l'ordre des exigences et faire appliquer les migrations tarifaires manquantes par `Base`.
 - **Vérification :** syntaxe PHP, cas ciblés en SQLite mémoire et jeux HTTP A à H.

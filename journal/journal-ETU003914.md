@@ -23,7 +23,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 | 18/12 12h40 | 1 | Branchement des contrôles R1–R4 et R2 dans `POST /devis` | `3c5f605` | Demande valide acceptée ; date invalide seule ; refus R3/R4 cumulés ; bungalow indisponible refusé | Tests HTTP exécutés avec l'assistant ; calcul du devis et réservation hors périmètre de ce niveau |
 | 4 | 18/12 14h46 | 2 | R5 : coefficient de saison selon les dates et migration des périodes | `ecc53fd` | 13 dates testées aux bornes des saisons, au Nouvel An et une date invalide | Migration chargée par `Base::enMemoire` ; tests exécutés avec l'assistant |
 | 5 | 18/12 15h16 | 2 | R6 : coefficient week-end et calcul du prix d'une nuit | `ff96910` | Jeudi, vendredi, samedi, dimanche ; exemples à 180 000, 216 000 et 324 000 Ar ; arrondi de 1,5 Ar | Tests exécutés avec l'assistant ; fonctions unitaires prêtes à être utilisées dans le calcul du devis |
-| 6 | 18/12 15h47 | 2 | R7 : séjour minimal intégré dans `POST /devis` | À compléter après le commit | 24–27 décembre refusé à 5 nuits minimum ; 14–16 juillet refusé à 3 nuits ; 20–23 décembre accepté | Méthode de R7 corrigée et tests HTTP exécutés avec l'assistant |
+| 6 | 18/12 15h47 | 2 | R7 : séjour minimal intégré dans `POST /devis` | `6dda0ee` | 24–27 décembre refusé à 5 nuits minimum ; 14–16 juillet refusé à 3 nuits ; 20–23 décembre accepté | Méthode de R7 corrigée et tests HTTP exécutés avec l'assistant |
+| 7 | 18/12 16h43 | 2 | Branchement du calcul complet R5-R12 dans `POST /devis` | `f7cb39e` | Jeux d'essai A à H : sous-total, remise, net, taxe, total et acompte conformes ; seuil de 7 jours vérifié | Les migrations tarifaires sont appliquées par `Base` ; syntaxe PHP, tests ciblés en SQLite mémoire et vérification HTTP effectués avec l'assistant |
 
 ## Relectures croisées
 
@@ -32,7 +33,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | fc608fe | pas de remarque | |
-| 2 | | | |
+| 2 | c873a87 | Relecture des fonctions R8-R12 de Vanella : remises en entiers, plafond de taxe à 7 nuits, arrondi au millier supérieur et seuil de 7 jours conformes | f7cb39e |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
