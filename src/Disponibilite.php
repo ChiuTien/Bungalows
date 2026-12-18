@@ -5,8 +5,7 @@ namespace Bungalows;
 
 use PDO;
 
-final class Disponibilite
-{
+final class Disponibilite {
     public static function estDisponible(
         PDO $db,
         int $idBungalow,
