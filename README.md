@@ -16,7 +16,7 @@ Pour repartir de zéro : supprimer ce fichier.
 
 | Fichier | Rôle |
 |---|---|
-| `public/index.php` | Routes Flight : seule la page d'accueil existe |
+| `public/index.php` | Routes Flight : demande de devis et annulation de réservation |
 | `app/views/accueil.php` | Page unique |
 | `src/Base.php` | Connexion SQLite |
 | `src/Dates.php` | Petits outils de dates |

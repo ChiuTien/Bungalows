@@ -41,7 +41,10 @@
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+| 14 ou plus | 0 % | 28 jours ou plus : 0 % |
+| 7 à 13 | 30 % | 14 à 27 jours : 30 % |
+| 2 à 6 | 70 % | 4 à 13 jours : 70 % |
+| 0 ou 1, ou arrivée dépassée | 100 % | 0 à 3 jours, ou arrivée dépassée : 100 % |
 
 ## Réponses aux questions
 
