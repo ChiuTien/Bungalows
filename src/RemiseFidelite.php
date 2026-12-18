@@ -60,17 +60,18 @@ class RemiseFidelite{
                 FROM taxe_sejour
                 LIMIT 1";
 
-        $taxe = $db->query($sql)->fetch(PDO::FETCH_ASSOC);
+        $taxe = $db->query($sql)->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$taxe) {
+            throw new \RuntimeException("Configuration de la taxe introuvable.");
+        }
 
         $nuitsTaxables = min($nombreNuits, $taxe['limite_nuit']);
 
         return $adultes * $nuitsTaxables * $taxe['prix_taxe'];
     }
 
-    function calculerAccompte($pourcentage_accompte){
-
-    }
-
+    
 
     function calculSommePrixDesNuits($prix_total, $remise, $taxe_sejour){
         $sous_total = $prix_total - ($prix_total * ($remise / 100)) + $taxe_sejour;
