@@ -16,17 +16,20 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | 18/12 11h32 | 1 | Création du journal | `a307c6c` | | |
-| 1 | 18/12 11h44 | 1 | Création de la fonction de vérification des dates | `a0e4984` | Demande : arrivée 18/12 → départ 22/12 | |
-| 2 | 18/12 12h11 | 1 | Création de la fonction de vérification de capacité | `fc608fe` | Demande : arrivée 18/12 → départ 22/12 | |
-| 3 | 18/12 14h06 | 2 | Création de la fonction de calcul de la remise de fidélité | `f93f4dc` | | |
-| 4 | 18/12 14h22 | 2 | Création des tables `type_remise` et `remise`, avec insertion des différents seuils de remise | `50b0259` | | |
-| 5 | 18/12 14h44 | 2 | Création de la fonction de sélection de la remise applicable | `4e12e63` | | |
-| 6 | 18/12 15h02 | 2 | Création de la fonction de calcul de la taxe de séjour | `e198555` | | |
-| 7 | 18/12 15h18 | 2 | Modification de la fonction `remiseFidelite` pour récupérer le pourcentage depuis la table `remise` | `c65fc75` | | |
-| 8 | 18/12 15h22| 2 | Création des fonctions `choisirRemise` et `calculerMontantRemise` | `891125c` | | |
-| 9 | 18/12 15h24 | 2 | Modification et correction de la fonction `calculerTaxe` | `3043c08` | | |
-| 10 | 18/12 15h33 | 2 | Création des fonctions `calculerAcompte`, `calculNet` et `calculPrixTotal` | `c873a87` | | |
-
+| 1 | 18/12 11h44 | 1 | Création de la fonction de vérification des dates | `a0e4984` | Arrivée 18/12 → départ 22/12 | |
+| 2 | 18/12 12h11 | 1 | Création de la fonction de vérification de capacité | `fc608fe` | Arrivée 18/12 → départ 22/12 | |
+| 3 | 18/12 | 2 | Création de la fonction de calcul de la remise de fidélité | `f93f4dc` | | |
+| 4 | 18/12 | 2 | Création des tables `type_remise` et `remise` et insertion des seuils de remise | `50b0259` | | |
+| 5 | 18/12 | 2 | Création de la fonction de sélection de la remise applicable | `4e12e63` | | |
+| 6 | 18/12 | 2 | Création de la fonction de calcul de la taxe de séjour | `e198555` | | |
+| 7 | 18/12 | 2 | Modification de la fonction `remiseFidelite` pour récupérer le pourcentage depuis la table `remise` | `c65fc75` | | |
+| 8 | 18/12 | 2 | Création des fonctions `choisirRemise` et `calculerMontantRemise` | `891125c` | | |
+| 9 | 18/12 | 2 | Modification et correction de la fonction `calculerTaxe` | `3043c08` | | |
+| 10 | 18/12 | 2 | Création des fonctions `calculerAcompte`, `calculNet` et `calculPrixTotal` | `c873a87` | | |
+| 11 | 18/12 | 2 | Développement des fonctionnalités de réservation | `54e6311` | | |
+| 12 | 18/12 | 2 | Finalisation et modifications du module de réservation | `8d9b13f` | | |
+| 13 | 18/12 | 2 | Implémentation de la pénalité d'annulation | `1f91757` | | |
+| 14 | 18/12 | 2 | Mise à jour du journal | `48a5d58` | | |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
