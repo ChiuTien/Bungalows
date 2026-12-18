@@ -4,21 +4,22 @@
 **Numéro étudiant :** ETU1
 **Binôme avec :** RASOA Miora (ETU2)
 
+# Journal d'usage de l'IA individuel
+
 ## Journal
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` : le départ et l'arrivée du même jour étaient refusés | Tableau de l'énoncé : 4 cas sur 4, essai Ylang 14 → 16 janvier | `b73c0d8` |
-| 2 | 11h35 | Assistant X, modèle Y | Pourquoi `2027-2-5` est acceptée par ma validation | Gardée | Lecture stricte du format avec `Dates::lire` | Jeu d'essai « départ = arrivée » et essai avec `curl` | `91d2e6c` |
-| 3 | 15h05 | Assistant X, modèle Y | Seuils d'annulation en haute saison | Modifiée | Seuil de 14 jours mal placé : refait avec ma table de décision | Annulations du 28 juillet et du 7 août 2027 | `2a6b9c0` |
+| 1 | 12h10 | ChatGPT, GPT-6 | Correction de ma fonction de vérification des dates pour respecter la règle R1 du TP. | Modifiée | Remplacement de `new DateTime()` par une date du jour passée en paramètre. Utilisation de `DateTime::createFromFormat()` pour vérifier le format et détecter les dates invalides. Conservation de la comparaison des dates au format `AAAA-MM-JJ`. | Vérification d'une arrivée dans le passé, d'une arrivée le jour même, d'un départ égal à l'arrivée et d'une date invalide comme le 30 février 2027. |  |
 
 ## Bilan personnel
 
-1. L'IA a proposé `<=` pour le chevauchement. Je l'ai repéré avec le tableau fait à la main avant de coder : le cas « 10 → 14 et 14 → 16 » devait donner « pas de chevauchement ».
-2. J'ai compris pourquoi la comparaison de textes `AAAA-MM-JJ` fonctionne pour les dates.
-3. R14 : seule la nuit d'arrivée décide de la saison de l'annulation, pas le reste du séjour.
+1. J'ai compris pourquoi `new DateTime()` ne permettait pas de vérifier correctement une arrivée le jour même, car il prend également en compte l'heure actuelle.
+2. J'ai appris à utiliser `DateTime::createFromFormat()` pour contrôler le format des dates et détecter les dates inexistantes comme le 30 février.
+3. J'ai compris pourquoi la date du jour doit être passée en paramètre afin de pouvoir simuler différentes dates pendant les tests.
+4. J'ai compris que le format `AAAA-MM-JJ` permet de comparer directement les dates sous forme de texte, sans devoir effectuer une conversion supplémentaire.
 
 ## Déclaration
 
 - [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [x] Je peux expliquer l'ensemble du code livré.
+- [ ] Je peux expliquer l'ensemble du code livré.
