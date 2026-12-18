@@ -16,8 +16,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | 18/12 11h32 | 1 | Creation de journal | `a307c6c` |  |  |
-| 1 |18/12 11h44 | 1 | creation de la fonction verification date  | `a0e4984`|  | |
-| 2 | 18/12 12h11| 1 | creation de la fonction verification capacite |`fc608fe` | | |
+| 1 |18/12 11h44 | 1 | creation de la fonction verification date  | `a0e4984`| demande : arrivee 18/12 -> depart 22/12 | |
+| 2 | 18/12 12h11| 1 | creation de la fonction verification capacite |`fc608fe` |demande : arrivee 18/12 -> depart 22/12 | |
 | 3 | | | | | | |
 
 ## Relectures croisées
@@ -26,31 +26,17 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+| 1 | `3c5f605` | pas de remarque | `114724b` |
+| 2 | `296e578` | le R4 est assez simple | `90a7e4c` |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | `5b15698` |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
 (R5) | `e90d41b` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
 | 5 | 18/12 12h50 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `18f7a5d` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
 
-## Relectures croisées
-
-| Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
-|---|---|---|---|
-| 1 | `b73c0d8` | La requête compte deux fois les fermetures qui touchent une réservation | `7d8e3f4` |
-| 2 | `3b5a8f1` | Le pourcentage de fidélité est écrit en dur à deux endroits | `f6e07c3` |
-
-## Étiquettes de fin de niveau posées par moi
-
-| Niveau | Étiquette Git | Hash |
-|---|---|---|
-| 1 | `niveau-1` | `2a6b9c0` |
-| 2 | | |
-| 3 | | |
