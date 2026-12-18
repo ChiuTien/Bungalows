@@ -25,6 +25,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 15h16 | 2 | R6 : coefficient week-end et calcul du prix d'une nuit | `ff96910` | Jeudi, vendredi, samedi, dimanche ; exemples à 180 000, 216 000 et 324 000 Ar ; arrondi de 1,5 Ar | Tests exécutés avec l'assistant ; fonctions unitaires prêtes à être utilisées dans le calcul du devis |
 | 6 | 18/12 15h47 | 2 | R7 : séjour minimal intégré dans `POST /devis` | `6dda0ee` | 24–27 décembre refusé à 5 nuits minimum ; 14–16 juillet refusé à 3 nuits ; 20–23 décembre accepté | Méthode de R7 corrigée et tests HTTP exécutés avec l'assistant |
 | 7 | 18/12 16h43 | 2 | Branchement du calcul complet R5-R12 dans `POST /devis` | `f7cb39e` | Jeux d'essai A à H : sous-total, remise, net, taxe, total et acompte conformes ; seuil de 7 jours vérifié | Les migrations tarifaires sont appliquées par `Base` ; syntaxe PHP, tests ciblés en SQLite mémoire et vérification HTTP effectués avec l'assistant |
+| 8 | 18/12 16h50 | 2 | Finalisation du niveau 2 : relecture croisée, vérification A à H et séjours minimaux, étiquette posée | `bcafdf8` | Exemples A à H et séjours minimaux (24–27 décembre, 14–16 juillet, 20–23 décembre) conformes en HTTP sur base neuve ; `php -l` OK | `NOTES.md` complété (répartition réelle et cas limites) ; journaux mis à jour |
 
 ## Relectures croisées
 
@@ -41,5 +42,5 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` |`5b15698`|
-| 2 | `niveau-2` | |
+| 2 | `niveau-2` | `bcafdf8` |
 | 3 | `niveau-3` | |
