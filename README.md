@@ -20,6 +20,7 @@ Pour repartir de zéro : supprimer ce fichier.
 | `app/views/accueil.php` | Page unique |
 | `src/Base.php` | Connexion SQLite |
 | `src/Dates.php` | Petits outils de dates |
+| `src/ReservationSecurisee.php` | Vérification de disponibilité et insertion atomiques ; reçoit les montants du devis calculés côté serveur |
 | `schema.sql`, `seed.sql` | Tables et données de démonstration |
 | `NOTES.md` | Notes du binôme, à compléter |
 | `journal/modele-journal.md` | Modèle du journal de bord individuel : à copier en `journal/journal-ETU<numéro>.md` |
