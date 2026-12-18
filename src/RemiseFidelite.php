@@ -59,7 +59,6 @@ class RemiseFidelite{
         $sql = "SELECT limite_nuit, prix_taxe
                 FROM taxe_sejour
                 LIMIT 1";
-
         $taxe = $db->query($sql)->fetch(\PDO::FETCH_ASSOC);
 
         if (!$taxe) {
@@ -71,16 +70,27 @@ class RemiseFidelite{
         return $adultes * $nuitsTaxables * $taxe['prix_taxe'];
     }
 
-    
+    public function calculerAcompte($net, $dateArrivee, $dateDuJour)
+    {
+        $arrivee = new \DateTimeImmutable($dateArrivee);
+        $aujourdHui = new \DateTimeImmutable($dateDuJour);
 
-    function calculSommePrixDesNuits($prix_total, $remise, $taxe_sejour){
-        $sous_total = $prix_total - ($prix_total * ($remise / 100)) + $taxe_sejour;
-        return $sous_total;
+        $joursRestants = (int) $aujourdHui->diff($arrivee)->format('%r%a');
+
+        if ($joursRestants < 7) {
+            return $net;
+        }
+
+        $acompte = $net * 0.30;
+
+        $acompte = ceil($acompte / 1000) * 1000;
+
+        return min($acompte, $net);
     }
 
-    public function calculNet($sous_total , $remise){
-        $net = $sous_total - $remise ; 
-        return $et ; 
+    public function calculNet($sousTotal, $montantRemise)
+    {
+        return $sousTotal - $montantRemise;
     }
 
     public function calculerPrixTotal($net, $taxe)
