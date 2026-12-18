@@ -18,7 +18,7 @@
 - `Bungalows\Validite` : produit les refus R4 sur le nombre d'adultes et la durée, à appeler après la validation des dates (R1).
 - `Bungalows\UtilDate` : retourne le coefficient de saison pour une date ; `Base` applique la migration des saisons si les tables ne sont pas encore présentes.
 - `Bungalows\Util` : détermine le coefficient vendredi/samedi et calcule le prix d'une nuit avec les coefficients R5 et R6.
-- `POST /devis` : orchestre R1 à R4 et affiche les refus ou « Demande acceptable ».
+- `POST /devis` : orchestre les validations R1 à R4, R2 et le séjour minimal R7.
 - Le calcul de devis complet n'est pas encore branché : au niveau 2, il devra parcourir les nuits et appeler `UtilDate` et `Util` pour chacune.
 
 ## Cas limites repérés (au moins 5)
@@ -49,6 +49,9 @@
 | 22 | R6 | Vanille, vendredi 5 février 2027 | 216 000 Ar | Test de `Util::calculerPrixNuit` |
 | 23 | R6 | Vanille, vendredi 16 juillet 2027 | 324 000 Ar | Test combinant `UtilDate` et `Util` |
 | 24 | R6 | Base 1 Ar en haute saison hors week-end | 2 Ar après arrondi de 1,5 | Test d'arrondi de `Util::calculerPrixNuit` |
+| 25 | R7 | 24–27 décembre 2027 (3 nuits) | Refusé : 5 nuits minimum | Test HTTP de `POST /devis` |
+| 26 | R7 | 14–16 juillet 2027 (2 nuits, nuit haute saison) | Refusé : 3 nuits minimum | Test HTTP de `POST /devis` |
+| 27 | R7 | 20–23 décembre 2027 (3 nuits) | Accepté : minimum de 3 nuits en haute saison | Test HTTP de `POST /devis` |
 
 ## Table de décision de l'annulation
 

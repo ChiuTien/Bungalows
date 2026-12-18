@@ -22,7 +22,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 12h20 | 1 | Validation R4 : un adulte minimum et 30 nuits maximum | `da6bf19` | 1 adulte/30 nuits accepté ; 0 adulte et 31 nuits refusés séparément et ensemble | Tests exécutés avec l'assistant ; contrôle pas encore relié à `/devis` |
 | 3 | 18/12 12h40 | 1 | Branchement des contrôles R1–R4 et R2 dans `POST /devis` | `3c5f605` | Demande valide acceptée ; date invalide seule ; refus R3/R4 cumulés ; bungalow indisponible refusé | Tests HTTP exécutés avec l'assistant ; calcul du devis et réservation hors périmètre de ce niveau |
 | 4 | 18/12 14h46 | 2 | R5 : coefficient de saison selon les dates et migration des périodes | `ecc53fd` | 13 dates testées aux bornes des saisons, au Nouvel An et une date invalide | Migration chargée par `Base::enMemoire` ; tests exécutés avec l'assistant |
-| 5 | 18/12 15h16 | 2 | R6 : coefficient week-end et calcul du prix d'une nuit | À compléter après le commit | Jeudi, vendredi, samedi, dimanche ; exemples à 180 000, 216 000 et 324 000 Ar ; arrondi de 1,5 Ar | Tests exécutés avec l'assistant ; les fonctions unitaires sont prêtes à être utilisées dans le calcul du devis |
+| 5 | 18/12 15h16 | 2 | R6 : coefficient week-end et calcul du prix d'une nuit | `ff96910` | Jeudi, vendredi, samedi, dimanche ; exemples à 180 000, 216 000 et 324 000 Ar ; arrondi de 1,5 Ar | Tests exécutés avec l'assistant ; fonctions unitaires prêtes à être utilisées dans le calcul du devis |
+| 6 | 18/12 15h47 | 2 | R7 : séjour minimal intégré dans `POST /devis` | À compléter après le commit | 24–27 décembre refusé à 5 nuits minimum ; 14–16 juillet refusé à 3 nuits ; 20–23 décembre accepté | Méthode de R7 corrigée et tests HTTP exécutés avec l'assistant |
 
 ## Relectures croisées
 

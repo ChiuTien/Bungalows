@@ -8,6 +8,8 @@ use Bungalows\Base;
 use Bungalows\DateController;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
+use Bungalows\Util;
+use Bungalows\UtilDate;
 use Bungalows\Validite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -87,16 +89,25 @@ Flight::route('POST /devis', function (): void {
             Validite::erreursR4($d['adultes'], $nuits)
         );
 
-        if (
-            $erreurs === []
-            && !Disponibilite::estDisponible(
+        if ($erreurs === []) {
+            $utilDate = new UtilDate($db);
+            $erreurSejour = Util::verifierSejourMinimal(
+                $d['arrivee'],
+                $d['depart'],
+                $utilDate
+            );
+            if ($erreurSejour !== null) {
+                $erreurs[] = $erreurSejour;
+            }
+
+            if (!Disponibilite::estDisponible(
                 $db,
                 $d['id_bungalow'],
                 $d['arrivee'],
                 $d['depart']
-            )
-        ) {
-            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+            )) {
+                $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+            }
         }
     }
 
