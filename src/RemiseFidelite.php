@@ -18,7 +18,6 @@ class RemiseFidelite{
                 AND depart <= :dateDuJour";
 
         $stmt = $db->prepare($sql);
-
         $stmt->execute([
             ':email' => $email_client,
             ':dateDuJour' => $dateDuJour
@@ -26,15 +25,20 @@ class RemiseFidelite{
 
         $nbr_sejour = (int) $stmt->fetchColumn();
 
-        $remise = "select * from remise where :nbr_sejour >= nbr_sejour_min and :nbr_sejour <= nbr_sejour_max";
-        $stmt_remise = $db->prepare($remise);
-        $stmt_remise->execute([
+        $sqlRemise = "SELECT r.pourcentage
+                    FROM remise r
+                    JOIN type_remise t ON t.id = r.type_remise_id
+                    WHERE t.nom = 'FIDELITE'
+                    AND r.seuil <= :nbr_sejour
+                    ORDER BY r.seuil DESC
+                    LIMIT 1";
+
+        $stmtRemise = $db->prepare($sqlRemise);
+        $stmtRemise->execute([
             ':nbr_sejour' => $nbr_sejour
         ]);
 
-        $remise = $stmt_remise->fetch();
-        
-        return $remise ? (float) $remise['pourcentage'] : 0;
+        return (int) ($stmtRemise->fetchColumn() ?: 0);
     }
 
     public function choisirRemise($remiseDuree, $remiseFidelite)
@@ -61,5 +65,24 @@ class RemiseFidelite{
         return $adultes * $nuitsTaxables * $taxe['prix_taxe'];
     }
 
+    function calculerAccompte($pourcentage_accompte){
+
+    }
+
+
+    function calculSommePrixDesNuits($prix_total, $remise, $taxe_sejour){
+        $sous_total = $prix_total - ($prix_total * ($remise / 100)) + $taxe_sejour;
+        return $sous_total;
+    }
+
+    public function calculNet($sous_total , $remise){
+        $net = $sous_total - $remise ; 
+        return $et ; 
+    }
+
+    public function calculerPrixTotal($net, $taxe)
+    {
+        return $net + $taxe;
+    }
 }  
 ?>
