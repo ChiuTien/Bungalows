@@ -16,8 +16,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | 18/12 11h32 | 1 | Creation de journal | `a307c6c` |  |  |
-| 1 |18/12 | 11h44 | 1 | creation de la fonction verification date | `a0e4984` | |
-| 2 | | | | | | |
+| 1 |18/12 11h44 | 1 | creation de la fonction verification date  | `a0e4984`|  | |
+| 2 | 18/12 12h11| 1 | creation de la fonction verification capacite |`fc608fe` | | |
 | 3 | | | | | | |
 
 ## Relectures croisées
