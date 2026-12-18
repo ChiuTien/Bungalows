@@ -5,13 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\DateController;
-use Bungalows\Dates;
-use Bungalows\Disponibilite;
-use Bungalows\RemiseFidelite;
-use Bungalows\Util;
-use Bungalows\UtilDate;
-use Bungalows\Validite;
+use Bungalows\Annulation;
+use Bungalows\CalculateurDevis;
+use Bungalows\ReservationSecurisee;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -62,135 +58,15 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function (): void {
     $d = demande();
     $jour = jourDuFormulaire();
-    $db = Base::ouvrir();
-    $erreurs = [];
-    $resultat = null;
-    $message = null;
-
-    $dateController = new DateController();
-    $erreurDate = Dates::lire($jour) === null
-        ? 'La date du jour simulée est invalide.'
-        : $dateController->VerificationDate($d, $jour);
-
-    if ($erreurDate !== null) {
-        $erreurs[] = $erreurDate;
-    } else {
-        $requete = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
-        $requete->execute(['id' => $d['id_bungalow']]);
-        $bungalow = $requete->fetch();
-
-        if ($bungalow === false) {
-            $erreurs[] = 'Le bungalow demandé n’existe pas.';
-        } else {
-            $erreurCapacite = $dateController->VerificationCapacite($bungalow, $d);
-            if ($erreurCapacite !== null) {
-                $erreurs[] = $erreurCapacite;
-            }
-        }
-
-        $nuits = Dates::ecartJours($d['arrivee'], $d['depart']);
-        $erreurs = array_merge(
-            $erreurs,
-            Validite::erreursR4($d['adultes'], $nuits)
-        );
-
-        if ($erreurs === []) {
-            $utilDate = new UtilDate($db);
-            $erreurSejour = Util::verifierSejourMinimal(
-                $d['arrivee'],
-                $d['depart'],
-                $utilDate
-            );
-            if ($erreurSejour !== null) {
-                $erreurs[] = $erreurSejour;
-            }
-
-            if (!Disponibilite::estDisponible(
-                $db,
-                $d['id_bungalow'],
-                $d['arrivee'],
-                $d['depart']
-            )) {
-                $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
-            }
-        }
-    }
-
-    if ($erreurs === []) {
-        $detail = [];
-        $sousTotal = 0;
-        $hauteSaison = false;
-        $utilDate = new UtilDate($db);
-
-        foreach (Dates::nuits($d['arrivee'], $d['depart']) as $nuit) {
-            $coefficientSaison = $utilDate->getCoefficientSaison($nuit);
-            if ($coefficientSaison === 150) {
-                $hauteSaison = true;
-            }
-
-            $prixNuit = Util::calculerPrixNuit(
-                (int) $bungalow['prix_base'],
-                $coefficientSaison,
-                Util::getCoefficientWeekEnd($nuit)
-            );
-            $detail[] = [$nuit, $prixNuit];
-            $sousTotal += $prixNuit;
-        }
-
-        $nombreNuits = count($detail);
-        $calculTarif = new RemiseFidelite($db);
-        $remiseDuree = Util::calculerRemiseLongueDuree($nombreNuits, $sousTotal);
-        $remiseFidelite = $calculTarif->remiseFidelite(
-            $d['email'],
-            $jour,
-            $hauteSaison
-        );
-        $remise = $calculTarif->choisirRemise(
-            $remiseDuree['pourcentage'],
-            $remiseFidelite
-        );
-        $montantRemise = $calculTarif->calculerMontantRemise(
-            $sousTotal,
-            $remise['pourcentage']
-        );
-        $net = $calculTarif->calculNet($sousTotal, $montantRemise);
-        $taxe = $calculTarif->calculerTaxe($d['adultes'], $nombreNuits);
-        $total = $calculTarif->calculerPrixTotal($net, $taxe);
-        $acompte = $calculTarif->calculerAcompte($net, $d['arrivee'], $jour);
-
-        $libelleRemise = match ($remise['type']) {
-            'longue_duree' => 'Remise longue durée (' . $remise['pourcentage'] . ' %)',
-            'fidelite' => 'Remise fidélité (' . $remise['pourcentage'] . ' %)',
-            default => 'Remise',
-        };
-        $lignes = [
-            ['Nombre de nuits', $nombreNuits . ($nombreNuits > 1 ? ' nuits' : ' nuit')],
-            ['Sous-total', $sousTotal],
-            [$libelleRemise, $remise['pourcentage'] > 0 ? $montantRemise : 'Aucune (0 %)'],
-            ['Net', $net],
-            ['Taxe de séjour (à payer sur place)', $taxe],
-            ['Total', $total],
-            ['Acompte à verser', $acompte],
-        ];
-
-        $resultat = [
-            'erreurs' => [],
-            'lignes' => $lignes,
-            'detail' => $detail,
-        ];
-        $message = [
-            'type' => 'ok',
-            'texte' => 'Demande acceptable — devis calculé.',
-        ];
-    } elseif ($erreurs !== []) {
-        $resultat = ['erreurs' => $erreurs];
-    }
+    $resultat = CalculateurDevis::calculer(Base::ouvrir(), $d, $jour);
 
     page([
         'saisie' => $d,
         'jour' => $jour,
         'resultat' => $resultat,
-        'message' => $message,
+        'message' => $resultat['erreurs'] === []
+            ? ['type' => 'ok', 'texte' => 'Devis calculé']
+            : null,
     ]);
 });
 
