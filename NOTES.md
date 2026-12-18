@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | R1 , R3 | R2 , R4|
-| 2 | | |
+| 2 | | R5 à R12 : calcul du devis et branchement dans `POST /devis` |
 | 3 | | |
 
 ## Architecture choisie
@@ -16,10 +16,10 @@
 - `Bungalows\DateController` : contrôle les dates (R1) et la capacité (R3).
 - `Bungalows\Disponibilite` : vérifie en base les réservations confirmées et les périodes de fermeture qui chevauchent un séjour.
 - `Bungalows\Validite` : produit les refus R4 sur le nombre d'adultes et la durée, à appeler après la validation des dates (R1).
-- `Bungalows\UtilDate` : retourne le coefficient de saison pour une date ; `Base` applique la migration des saisons si les tables ne sont pas encore présentes.
-- `Bungalows\Util` : détermine le coefficient vendredi/samedi et calcule le prix d'une nuit avec les coefficients R5 et R6.
-- `POST /devis` : orchestre les validations R1 à R4, R2 et le séjour minimal R7.
-- Le calcul de devis complet n'est pas encore branché : au niveau 2, il devra parcourir les nuits et appeler `UtilDate` et `Util` pour chacune.
+- `Bungalows\UtilDate` : retourne le coefficient de saison de chaque nuit ; `Base` applique les migrations saisonnières et tarifaires manquantes.
+- `Bungalows\Util` : détermine le coefficient vendredi/samedi, calcule le prix de chaque nuit (R5-R6), contrôle le séjour minimal (R7) et fournit la remise de durée (R8).
+- `Bungalows\RemiseFidelite` : compte les séjours terminés et calcule la remise retenue, la taxe, le total et l'acompte (R9-R12).
+- `POST /devis` : orchestre les validations R1-R4, la disponibilité R2, le minimum R7 et le calcul complet R5-R12 ; le résultat comprend les montants et le détail nuit par nuit.
 
 ## Cas limites repérés (au moins 5)
 
@@ -52,6 +52,14 @@
 | 25 | R7 | 24–27 décembre 2027 (3 nuits) | Refusé : 5 nuits minimum | Test HTTP de `POST /devis` |
 | 26 | R7 | 14–16 juillet 2027 (2 nuits, nuit haute saison) | Refusé : 3 nuits minimum | Test HTTP de `POST /devis` |
 | 27 | R7 | 20–23 décembre 2027 (3 nuits) | Accepté : minimum de 3 nuits en haute saison | Test HTTP de `POST /devis` |
+| 28 | R8 | 7 nuits et 14 nuits | Remise de durée de 10 % puis 15 % | Exemples HTTP B et F |
+| 29 | R9 | Faly (5 séjours terminés) et Rakoto (2), dates simulées au 18 décembre 2026 | 8 % et 5 % ; les séjours futurs et annulés ne comptent pas | Exemples HTTP D et D2 ; contrôle SQL en mémoire |
+| 30 | R9 | Client fidèle avec au moins une nuit haute saison | Pas de remise fidélité, même si le client est connu | Exemple HTTP E |
+| 31 | R10 | Faly a droit à 8 % mais le séjour de 7 nuits donne 10 % | La remise de durée, plus élevée, est seule retenue | Exemple HTTP C ; égalité départagée par la durée testée directement |
+| 32 | R11 | 2 adultes sur 14 nuits, puis 3 adultes sur 5 nuits | Taxe plafonnée aux 7 premières nuits ; les enfants sont exonérés | Exemples HTTP F et D |
+| 33 | R12 | Net de 612 000 Ar, arrivée à plus de 7 jours | 30 % arrondis au millier supérieur : 184 000 Ar | Exemple HTTP A |
+| 34 | R12 | Arrivée dans moins de 7 jours | Acompte égal au net : 2 340 000 Ar | Exemple HTTP G |
+| 35 | R5-R12 | Séjour du 28 décembre 2027 au 3 janvier 2028 | 6 nuits calculées, aucune remise fidélité, taxe sur 6 nuits | Exemple HTTP H |
 
 ## Table de décision de l'annulation
 
@@ -63,7 +71,12 @@
 
 1. Pour les périodes du tableau : 10–14 et 14–16 janvier ne se chevauchent pas ; 10–14 et 13–15 se chevauchent ; 10–20 et 12–13 se chevauchent ; 10–12 et 10–12 se chevauchent. La condition est `arrivee1 < depart2` et `depart1 > arrivee2`.
 2. Dans un hôtel, un client peut partir le matin et un autre arriver le même jour après le ménage. Les nuits ne sont pas communes : le premier séjour finit le jour où le suivant commence.
+3. « Non cumulable » (R10) signifie que les deux remises sont applicables mais qu'une seule, la plus forte, est retenue. « Non applicable » (R9) signifie qu'aucune remise de fidélité n'est calculée si au moins une nuit du séjour est en haute saison ; il ne s'agit pas de la comparer à la remise de durée.
+4. La taxe est plafonnée aux sept premières nuits. Pour deux adultes, elle vaut donc `2 × 7 × 2 000 = 28 000 Ar`, même pour un séjour de 14 nuits.
 
 ## Bogue le plus instructif
 
-Cinq lignes : le symptôme, la cause, la correction.
+- **Symptôme :** le résultat affichait encore un net provisoire, sans remise de fidélité, taxe ni acompte.
+- **Cause :** les méthodes R9-R12 existaient, mais n'étaient pas appelées par `POST /devis` ; les tables de remise et de taxe n'étaient pas présentes dans toutes les bases locales.
+- **Correction :** injecter la connexion PDO dans `RemiseFidelite`, appeler les calculs dans l'ordre des exigences et faire appliquer les migrations tarifaires manquantes par `Base`.
+- **Vérification :** syntaxe PHP, cas ciblés en SQLite mémoire et jeux HTTP A à H.

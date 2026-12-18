@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\DateController;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
+use Bungalows\RemiseFidelite;
 use Bungalows\Util;
 use Bungalows\UtilDate;
 use Bungalows\Validite;
@@ -67,7 +68,9 @@ Flight::route('POST /devis', function (): void {
     $message = null;
 
     $dateController = new DateController();
-    $erreurDate = $dateController->VerificationDate($d, $jour);
+    $erreurDate = Dates::lire($jour) === null
+        ? 'La date du jour simulée est invalide.'
+        : $dateController->VerificationDate($d, $jour);
 
     if ($erreurDate !== null) {
         $erreurs[] = $erreurDate;
@@ -116,12 +119,18 @@ Flight::route('POST /devis', function (): void {
     if ($erreurs === []) {
         $detail = [];
         $sousTotal = 0;
+        $hauteSaison = false;
         $utilDate = new UtilDate($db);
 
         foreach (Dates::nuits($d['arrivee'], $d['depart']) as $nuit) {
+            $coefficientSaison = $utilDate->getCoefficientSaison($nuit);
+            if ($coefficientSaison === 150) {
+                $hauteSaison = true;
+            }
+
             $prixNuit = Util::calculerPrixNuit(
                 (int) $bungalow['prix_base'],
-                $utilDate->getCoefficientSaison($nuit),
+                $coefficientSaison,
                 Util::getCoefficientWeekEnd($nuit)
             );
             $detail[] = [$nuit, $prixNuit];
@@ -129,18 +138,39 @@ Flight::route('POST /devis', function (): void {
         }
 
         $nombreNuits = count($detail);
-        $remise = Util::calculerRemiseLongueDuree($nombreNuits, $sousTotal);
-        $net = $sousTotal - $remise['montant'];
+        $calculTarif = new RemiseFidelite($db);
+        $remiseDuree = Util::calculerRemiseLongueDuree($nombreNuits, $sousTotal);
+        $remiseFidelite = $calculTarif->remiseFidelite(
+            $d['email'],
+            $jour,
+            $hauteSaison
+        );
+        $remise = $calculTarif->choisirRemise(
+            $remiseDuree['pourcentage'],
+            $remiseFidelite
+        );
+        $montantRemise = $calculTarif->calculerMontantRemise(
+            $sousTotal,
+            $remise['pourcentage']
+        );
+        $net = $calculTarif->calculNet($sousTotal, $montantRemise);
+        $taxe = $calculTarif->calculerTaxe($d['adultes'], $nombreNuits);
+        $total = $calculTarif->calculerPrixTotal($net, $taxe);
+        $acompte = $calculTarif->calculerAcompte($net, $d['arrivee'], $jour);
+
+        $libelleRemise = match ($remise['type']) {
+            'longue_duree' => 'Remise longue durée (' . $remise['pourcentage'] . ' %)',
+            'fidelite' => 'Remise fidélité (' . $remise['pourcentage'] . ' %)',
+            default => 'Remise',
+        };
         $lignes = [
             ['Nombre de nuits', $nombreNuits . ($nombreNuits > 1 ? ' nuits' : ' nuit')],
             ['Sous-total', $sousTotal],
-            [
-                $remise['pourcentage'] > 0
-                    ? 'Remise longue durée (' . $remise['pourcentage'] . ' %)'
-                    : 'Remise',
-                $remise['pourcentage'] > 0 ? $remise['montant'] : 'Aucune (0 %)',
-            ],
-            ['Net provisoire (avant fidélité)', $net],
+            [$libelleRemise, $remise['pourcentage'] > 0 ? $montantRemise : 'Aucune (0 %)'],
+            ['Net', $net],
+            ['Taxe de séjour (à payer sur place)', $taxe],
+            ['Total', $total],
+            ['Acompte à verser', $acompte],
         ];
 
         $resultat = [
@@ -150,7 +180,7 @@ Flight::route('POST /devis', function (): void {
         ];
         $message = [
             'type' => 'ok',
-            'texte' => 'Demande acceptable — devis provisoire avant fidélité, taxe et acompte.',
+            'texte' => 'Demande acceptable — devis calculé.',
         ];
     } elseif ($erreurs !== []) {
         $resultat = ['erreurs' => $erreurs];

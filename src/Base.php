@@ -20,35 +20,52 @@ final class Base
             $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
             $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
         }
-        self::migrerSaisons($db);
+        self::appliquerMigrationsTarification($db);
         return $db;
     }
 
-    /** Base en mémoire avec le schéma et les périodes de saison, sans données de démonstration. */
+    /** Base en mémoire avec le schéma et les migrations de tarification, sans données de démonstration. */
     public static function enMemoire(): PDO
     {
         $db = self::connexion('sqlite::memory:');
         $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
-        self::migrerSaisons($db);
+        self::appliquerMigrationsTarification($db);
         return $db;
     }
 
-    private static function migrerSaisons(PDO $db): void
+    private static function appliquerMigrationsTarification(PDO $db): void
     {
-        $existe = $db->query(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'saison'"
-        )->fetchColumn();
+        self::appliquerMigrationSiAbsente($db, 'saison', self::RACINE . '/01-migration-M.sql');
+        self::appliquerMigrationSiAbsente($db, 'remise', self::RACINE . '/src/01-migration-V.sql');
+        self::appliquerMigrationSiAbsente($db, 'taxe_sejour', self::RACINE . '/src/02-migration-V.sql');
+    }
 
-        if ($existe !== false) {
+    private static function appliquerMigrationSiAbsente(PDO $db, string $table, string $fichier): void
+    {
+        $requete = $db->prepare(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = :table"
+        );
+        $requete->execute(['table' => $table]);
+
+        if ($requete->fetchColumn() !== false) {
             return;
         }
 
-        $sql = file_get_contents(self::RACINE . '/01-migration-M.sql');
+        $sql = file_get_contents($fichier);
         if ($sql === false) {
-            throw new \RuntimeException('Impossible de lire la migration des saisons.');
+            throw new \RuntimeException("Impossible de lire la migration de la table {$table}.");
         }
 
-        $db->exec($sql);
+        $db->beginTransaction();
+        try {
+            $db->exec($sql);
+            $db->commit();
+        } catch (\Throwable $erreur) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $erreur;
+        }
     }
 
     private static function connexion(string $dsn): PDO
