@@ -36,6 +36,21 @@ final class Util
         );
     }
 
+    public static function calculerRemiseLongueDuree(int $nombreNuits, int $sousTotal): array
+    {
+        if ($nombreNuits < 0 || $sousTotal < 0) {
+            throw new \InvalidArgumentException('Le nombre de nuits et le sous-total doivent être positifs.');
+        }
+
+        $pourcentage = $nombreNuits >= 14 ? 15 : ($nombreNuits >= 7 ? 10 : 0);
+        $montant = intdiv($sousTotal * $pourcentage + 50, 100);
+
+        return [
+            'pourcentage' => $pourcentage,
+            'montant' => $montant,
+        ];
+    }
+
     /**
      * Vérifie le séjour minimal (R7).
      *

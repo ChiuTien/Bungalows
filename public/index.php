@@ -63,6 +63,8 @@ Flight::route('POST /devis', function (): void {
     $jour = jourDuFormulaire();
     $db = Base::ouvrir();
     $erreurs = [];
+    $resultat = null;
+    $message = null;
 
     $dateController = new DateController();
     $erreurDate = $dateController->VerificationDate($d, $jour);
@@ -111,13 +113,54 @@ Flight::route('POST /devis', function (): void {
         }
     }
 
+    if ($erreurs === []) {
+        $detail = [];
+        $sousTotal = 0;
+        $utilDate = new UtilDate($db);
+
+        foreach (Dates::nuits($d['arrivee'], $d['depart']) as $nuit) {
+            $prixNuit = Util::calculerPrixNuit(
+                (int) $bungalow['prix_base'],
+                $utilDate->getCoefficientSaison($nuit),
+                Util::getCoefficientWeekEnd($nuit)
+            );
+            $detail[] = [$nuit, $prixNuit];
+            $sousTotal += $prixNuit;
+        }
+
+        $nombreNuits = count($detail);
+        $remise = Util::calculerRemiseLongueDuree($nombreNuits, $sousTotal);
+        $net = $sousTotal - $remise['montant'];
+        $lignes = [
+            ['Nombre de nuits', $nombreNuits . ($nombreNuits > 1 ? ' nuits' : ' nuit')],
+            ['Sous-total', $sousTotal],
+            [
+                $remise['pourcentage'] > 0
+                    ? 'Remise longue durée (' . $remise['pourcentage'] . ' %)'
+                    : 'Remise',
+                $remise['pourcentage'] > 0 ? $remise['montant'] : 'Aucune (0 %)',
+            ],
+            ['Net provisoire (avant fidélité)', $net],
+        ];
+
+        $resultat = [
+            'erreurs' => [],
+            'lignes' => $lignes,
+            'detail' => $detail,
+        ];
+        $message = [
+            'type' => 'ok',
+            'texte' => 'Demande acceptable — devis provisoire avant fidélité, taxe et acompte.',
+        ];
+    } elseif ($erreurs !== []) {
+        $resultat = ['erreurs' => $erreurs];
+    }
+
     page([
         'saisie' => $d,
         'jour' => $jour,
-        'resultat' => $erreurs === [] ? null : ['erreurs' => $erreurs],
-        'message' => $erreurs === []
-            ? ['type' => 'ok', 'texte' => 'Demande acceptable']
-            : null,
+        'resultat' => $resultat,
+        'message' => $message,
     ]);
 });
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
