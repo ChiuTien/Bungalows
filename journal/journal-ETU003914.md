@@ -20,7 +20,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | 18/12 11h25 | 1 | Creation de mon journal | `713836e` | X | X |
 | 1 | 18/12 12h04 | 1 | Disponibilité (R2) : contrôle des chevauchements | `80918e1` | Ylang 14–16 janv. refusé, 16–18 accepté ; Vanille 2–4 mars refusé, 27 fév.–1er mars et 8–10 mars acceptés ; réservation ignorée testée | J'ai du susciter l'IA pour mieux comprendre ce qui etait demander |
 | 2 | 18/12 12h20 | 1 | Validation R4 : un adulte minimum et 30 nuits maximum | `da6bf19` | 1 adulte/30 nuits accepté ; 0 adulte et 31 nuits refusés séparément et ensemble | Tests exécutés avec l'assistant ; contrôle pas encore relié à `/devis` |
-| 3 | | | | | | |
+| 3 | 18/12 12h40 | 1 | Branchement des contrôles R1–R4 et R2 dans `POST /devis` | `3c5f605` | Demande valide acceptée ; date invalide seule ; refus R3/R4 cumulés ; bungalow indisponible refusé | Tests HTTP exécutés avec l'assistant ; calcul du devis et réservation hors périmètre de ce niveau |
 
 ## Relectures croisées
 
