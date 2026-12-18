@@ -20,15 +20,52 @@ final class Base
             $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
             $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
         }
+        self::appliquerMigrationsTarification($db);
         return $db;
     }
 
-    /** Base vide en mémoire, avec le schéma seulement : sert aux tests. */
+    /** Base en mémoire avec le schéma et les migrations de tarification, sans données de démonstration. */
     public static function enMemoire(): PDO
     {
         $db = self::connexion('sqlite::memory:');
         $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
+        self::appliquerMigrationsTarification($db);
         return $db;
+    }
+
+    private static function appliquerMigrationsTarification(PDO $db): void
+    {
+        self::appliquerMigrationSiAbsente($db, 'saison', self::RACINE . '/01-migration-M.sql');
+        self::appliquerMigrationSiAbsente($db, 'remise', self::RACINE . '/src/01-migration-V.sql');
+        self::appliquerMigrationSiAbsente($db, 'taxe_sejour', self::RACINE . '/src/02-migration-V.sql');
+    }
+
+    private static function appliquerMigrationSiAbsente(PDO $db, string $table, string $fichier): void
+    {
+        $requete = $db->prepare(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = :table"
+        );
+        $requete->execute(['table' => $table]);
+
+        if ($requete->fetchColumn() !== false) {
+            return;
+        }
+
+        $sql = file_get_contents($fichier);
+        if ($sql === false) {
+            throw new \RuntimeException("Impossible de lire la migration de la table {$table}.");
+        }
+
+        $db->beginTransaction();
+        try {
+            $db->exec($sql);
+            $db->commit();
+        } catch (\Throwable $erreur) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $erreur;
+        }
     }
 
     private static function connexion(string $dsn): PDO
