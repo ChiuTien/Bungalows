@@ -43,11 +43,13 @@ class RemiseFidelite{
 
     public function choisirRemise($remiseDuree, $remiseFidelite)
     {
-        if ($remiseDuree['pourcentage'] >= $remiseFidelite['pourcentage']) {
-            return $remiseDuree;
-        }
+        return max($remiseDuree, $remiseFidelite);
+    }
 
-        return $remiseFidelite;
+
+    public function calculerMontantRemise($prix_total, $remise)
+    {
+        return $prix_total * ($remise / 100);
     }
 
     public function calculerTaxe($adultes, $nombreNuits)
