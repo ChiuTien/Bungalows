@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Bungalows;
 class RemiseFidelite{
-    public function remise($email_client, $dateDuJour, $hauteSaison)
+    public function remiseFidelite($email_client, $dateDuJour, $hauteSaison)
     {
         if ($hauteSaison) {
             return 0;
@@ -26,15 +26,29 @@ class RemiseFidelite{
 
         $nbr_sejour = (int) $stmt->fetchColumn();
 
-        if ($nbr_sejour >= 5) {
-            return 8;
-        }
+        $remise = "select * from remise where :nbr_sejour >= nbr_sejour_min and :nbr_sejour <= nbr_sejour_max";
+        $stmt_remise = $db->prepare($remise);
+        $stmt_remise->execute([
+            ':nbr_sejour' => $nbr_sejour
+        ]);
 
-        if ($nbr_sejour >= 2) {
-            return 5;
-        }
-
-        return 0;
+        $remise = $stmt_remise->fetch();
+        
+        return $remise ? (float) $remise['pourcentage'] : 0;
     }
+
+    public function choisirRemise($remiseDuree, $remiseFidelite)
+    {
+        if ($remiseDuree['pourcentage'] >= $remiseFidelite['pourcentage']) {
+            return $remiseDuree;
+        }
+
+        return $remiseFidelite;
+    }
+
+
+
+
+    
 } 
 ?>
