@@ -46,9 +46,20 @@ class RemiseFidelite{
         return $remiseFidelite;
     }
 
+    public function calculerTaxe($adultes, $nombreNuits)
+    {
+        $db = Base::ouvrir();
 
+        $sql = "SELECT limite_nuit, prix_taxe
+                FROM taxe_sejour
+                LIMIT 1";
 
+        $taxe = $db->query($sql)->fetch(PDO::FETCH_ASSOC);
 
-    
-} 
+        $nuitsTaxables = min($nombreNuits, $taxe['limite_nuit']);
+
+        return $adultes * $nuitsTaxables * $taxe['prix_taxe'];
+    }
+
+}  
 ?>

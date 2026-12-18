@@ -13,3 +13,17 @@ CREATE TABLE remise (
 
 );
 
+-- Insertion des types de remise
+INSERT INTO type_remise (nom) VALUES
+('LONGUE_DUREE'),
+('FIDELITE');
+
+-- Insertion des remises
+INSERT INTO remise (type_remise_id, seuil, pourcentage) VALUES
+-- Remises longue durée
+(1, 7, 10),
+(1, 14, 15),
+
+-- Remises de fidélité
+(2, 2, 5),
+(2, 5, 8);
