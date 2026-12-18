@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** CHIU TIEN Mandresy Christian
+**Numéro étudiant :** ETU003914
+**Binôme avec :** RAELISON Onympanahy Vanella (ETU004135)
 
 ## Mode d'emploi
 
@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
+| 0 | 18/12 11h25 | 1 | Creation de mon journal | `713836e` | X | X |
 | 1 | | | | | | |
 | 2 | | | | | | |
 | 3 | | | | | | |
