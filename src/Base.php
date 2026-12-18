@@ -20,15 +20,35 @@ final class Base
             $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
             $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
         }
+        self::migrerSaisons($db);
         return $db;
     }
 
-    /** Base vide en mémoire, avec le schéma seulement : sert aux tests. */
+    /** Base en mémoire avec le schéma et les périodes de saison, sans données de démonstration. */
     public static function enMemoire(): PDO
     {
         $db = self::connexion('sqlite::memory:');
         $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
+        self::migrerSaisons($db);
         return $db;
+    }
+
+    private static function migrerSaisons(PDO $db): void
+    {
+        $existe = $db->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'saison'"
+        )->fetchColumn();
+
+        if ($existe !== false) {
+            return;
+        }
+
+        $sql = file_get_contents(self::RACINE . '/01-migration-M.sql');
+        if ($sql === false) {
+            throw new \RuntimeException('Impossible de lire la migration des saisons.');
+        }
+
+        $db->exec($sql);
     }
 
     private static function connexion(string $dsn): PDO

@@ -16,7 +16,10 @@
 - `Bungalows\DateController` : contrôle les dates (R1) et la capacité (R3).
 - `Bungalows\Disponibilite` : vérifie en base les réservations confirmées et les périodes de fermeture qui chevauchent un séjour.
 - `Bungalows\Validite` : produit les refus R4 sur le nombre d'adultes et la durée, à appeler après la validation des dates (R1).
-- `POST /devis` : orchestre R1 à R4 et affiche les refus ou « Demande acceptable ».
+- `Bungalows\UtilDate` : retourne le coefficient de saison pour une date ; `Base` applique la migration des saisons si les tables ne sont pas encore présentes.
+- `Bungalows\Util` : détermine le coefficient vendredi/samedi et calcule le prix d'une nuit avec les coefficients R5 et R6.
+- `POST /devis` : orchestre les validations R1 à R4, R2 et le séjour minimal R7.
+- Le calcul de devis complet n'est pas encore branché : au niveau 2, il devra parcourir les nuits et appeler `UtilDate` et `Util` pour chacune.
 
 ## Cas limites repérés (au moins 5)
 
@@ -36,6 +39,19 @@
 | 12 | R3/R4 | Capacité dépassée et séjour de plus de 30 nuits | Les deux refus sont affichés | Test HTTP de `POST /devis` |
 | 13 | R1–R4/R2 | Demande valide sur Vanille, 10–13 février | « Demande acceptable » | Test HTTP de `POST /devis` |
 | 14 | R2 | Ylang, 14–16 janvier (réservation existante) | Refusé comme indisponible | Test HTTP de `POST /devis` |
+| 15 | R5 | 5 janvier / 6 janvier | Haute le 5, basse le 6 | Test de `UtilDate::getCoefficientSaison` avec la base initialisée par `Base::enMemoire` |
+| 16 | R5 | 14 juillet / 15 juillet | Moyenne le 14, haute le 15 | Même test ; bornes de période |
+| 17 | R5 | 15 septembre / 16 septembre | Haute le 15, moyenne le 16 | Même test ; bornes de période |
+| 18 | R5 | 14 décembre / 15 décembre | Basse le 14, haute le 15 | Même test ; période traversant le Nouvel An |
+| 19 | R5 | Date invalide (`2027-02-30`) | Rejetée comme entrée invalide | Test de `UtilDate::getCoefficientSaison` |
+| 20 | R6 | Nuit jeudi, vendredi, samedi et dimanche | Seuls vendredi et samedi ont le coefficient 120 | Test de `Util::getCoefficientWeekEnd` |
+| 21 | R6 | Vanille, jeudi 4 février 2027 | 180 000 Ar | Test de `Util::calculerPrixNuit` |
+| 22 | R6 | Vanille, vendredi 5 février 2027 | 216 000 Ar | Test de `Util::calculerPrixNuit` |
+| 23 | R6 | Vanille, vendredi 16 juillet 2027 | 324 000 Ar | Test combinant `UtilDate` et `Util` |
+| 24 | R6 | Base 1 Ar en haute saison hors week-end | 2 Ar après arrondi de 1,5 | Test d'arrondi de `Util::calculerPrixNuit` |
+| 25 | R7 | 24–27 décembre 2027 (3 nuits) | Refusé : 5 nuits minimum | Test HTTP de `POST /devis` |
+| 26 | R7 | 14–16 juillet 2027 (2 nuits, nuit haute saison) | Refusé : 3 nuits minimum | Test HTTP de `POST /devis` |
+| 27 | R7 | 20–23 décembre 2027 (3 nuits) | Accepté : minimum de 3 nuits en haute saison | Test HTTP de `POST /devis` |
 
 ## Table de décision de l'annulation
 
