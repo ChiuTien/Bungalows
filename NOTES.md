@@ -16,6 +16,7 @@
 - `Bungalows\DateController` : contrôle les dates (R1) et la capacité (R3).
 - `Bungalows\Disponibilite` : vérifie en base les réservations confirmées et les périodes de fermeture qui chevauchent un séjour.
 - `Bungalows\Validite` : produit les refus R4 sur le nombre d'adultes et la durée, à appeler après la validation des dates (R1).
+- `Bungalows\UtilDate` : retourne le coefficient de saison pour une date ; `Base` applique la migration des saisons si les tables ne sont pas encore présentes.
 - `POST /devis` : orchestre R1 à R4 et affiche les refus ou « Demande acceptable ».
 
 ## Cas limites repérés (au moins 5)
@@ -36,6 +37,11 @@
 | 12 | R3/R4 | Capacité dépassée et séjour de plus de 30 nuits | Les deux refus sont affichés | Test HTTP de `POST /devis` |
 | 13 | R1–R4/R2 | Demande valide sur Vanille, 10–13 février | « Demande acceptable » | Test HTTP de `POST /devis` |
 | 14 | R2 | Ylang, 14–16 janvier (réservation existante) | Refusé comme indisponible | Test HTTP de `POST /devis` |
+| 15 | R5 | 5 janvier / 6 janvier | Haute le 5, basse le 6 | Test de `UtilDate::getCoefficientSaison` avec la base initialisée par `Base::enMemoire` |
+| 16 | R5 | 14 juillet / 15 juillet | Moyenne le 14, haute le 15 | Même test ; bornes de période |
+| 17 | R5 | 15 septembre / 16 septembre | Haute le 15, moyenne le 16 | Même test ; bornes de période |
+| 18 | R5 | 14 décembre / 15 décembre | Basse le 14, haute le 15 | Même test ; période traversant le Nouvel An |
+| 19 | R5 | Date invalide (`2027-02-30`) | Rejetée comme entrée invalide | Test de `UtilDate::getCoefficientSaison` |
 
 ## Table de décision de l'annulation
 
