@@ -16,11 +16,13 @@ Pour repartir de zéro : supprimer ce fichier.
 
 | Fichier | Rôle |
 |---|---|
-| `public/index.php` | Routes Flight : demande de devis et annulation de réservation |
+| `public/index.php` | Routes Flight : devis, réservation et annulation |
 | `app/views/accueil.php` | Page unique |
 | `src/Base.php` | Connexion SQLite |
 | `src/Dates.php` | Petits outils de dates |
-| `src/ReservationSecurisee.php` | Vérification de disponibilité et insertion atomiques ; reçoit les montants du devis calculés côté serveur |
+| `src/CalculateurDevis.php`, `src/Saison.php` | Validations, règles saisonnières et calcul du devis |
+| `src/ReservationSecurisee.php` | Recalcul, disponibilité et insertion sous `BEGIN IMMEDIATE` |
+| `concurrence.php` | Démonstration du double booking sans verrou et de son refus avec verrou (PHP CLI avec `pcntl`) |
 | `schema.sql`, `seed.sql` | Tables et données de démonstration |
 | `NOTES.md` | Notes du binôme, à compléter |
 | `journal/modele-journal.md` | Modèle du journal de bord individuel : à copier en `journal/journal-ETU<numéro>.md` |

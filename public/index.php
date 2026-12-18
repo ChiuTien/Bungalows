@@ -6,10 +6,8 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Annulation;
-use Bungalows\DateController;
-use Bungalows\Dates;
-use Bungalows\Disponibilite;
-use Bungalows\Validite;
+use Bungalows\CalculateurDevis;
+use Bungalows\ReservationSecurisee;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -60,54 +58,39 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function (): void {
     $d = demande();
     $jour = jourDuFormulaire();
-    $db = Base::ouvrir();
-    $erreurs = [];
-
-    $dateController = new DateController();
-    $erreurDate = $dateController->VerificationDate($d, $jour);
-
-    if ($erreurDate !== null) {
-        $erreurs[] = $erreurDate;
-    } else {
-        $requete = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
-        $requete->execute(['id' => $d['id_bungalow']]);
-        $bungalow = $requete->fetch();
-
-        if ($bungalow === false) {
-            $erreurs[] = 'Le bungalow demandé n’existe pas.';
-        } else {
-            $erreurCapacite = $dateController->VerificationCapacite($bungalow, $d);
-            if ($erreurCapacite !== null) {
-                $erreurs[] = $erreurCapacite;
-            }
-        }
-
-        $nuits = Dates::ecartJours($d['arrivee'], $d['depart']);
-        $erreurs = array_merge(
-            $erreurs,
-            Validite::erreursR4($d['adultes'], $nuits)
-        );
-
-        if (
-            $erreurs === []
-            && !Disponibilite::estDisponible(
-                $db,
-                $d['id_bungalow'],
-                $d['arrivee'],
-                $d['depart']
-            )
-        ) {
-            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
-        }
-    }
+    $resultat = CalculateurDevis::calculer(Base::ouvrir(), $d, $jour);
 
     page([
         'saisie' => $d,
         'jour' => $jour,
-        'resultat' => $erreurs === [] ? null : ['erreurs' => $erreurs],
-        'message' => $erreurs === []
-            ? ['type' => 'ok', 'texte' => 'Demande acceptable']
+        'resultat' => $resultat,
+        'message' => $resultat['erreurs'] === []
+            ? ['type' => 'ok', 'texte' => 'Devis calculé']
             : null,
+    ]);
+});
+
+Flight::route('POST /reserver', function (): void {
+    $d = demande();
+    $jour = jourDuFormulaire();
+    $resultat = ReservationSecurisee::enregistrer(Base::ouvrir(), $d, $jour);
+
+    if (isset($resultat['erreurs'])) {
+        page([
+            'saisie' => $d,
+            'jour' => $jour,
+            'resultat' => ['erreurs' => $resultat['erreurs']],
+        ]);
+        return;
+    }
+
+    page([
+        'jour' => $jour,
+        'message' => [
+            'type' => 'ok',
+            'texte' => 'Réservation n°' . $resultat['id'] . ' enregistrée. Acompte versé : '
+                . number_format($resultat['devis']['acompte'], 0, ',', ' ') . ' Ar.',
+        ],
     ]);
 });
 Flight::route('POST /annuler/@id', function (string $id): void {

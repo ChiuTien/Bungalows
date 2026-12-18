@@ -20,6 +20,7 @@ final class Annulation
         }
 
         $db->exec('BEGIN IMMEDIATE');
+        $transactionOuverte = true;
 
         try {
             $requete = $db->prepare('SELECT * FROM reservation WHERE id = :id');
@@ -28,29 +29,28 @@ final class Annulation
 
             if ($reservation === false) {
                 $db->exec('ROLLBACK');
+                $transactionOuverte = false;
                 return ['erreur' => 'La réservation demandée n’existe pas.'];
             }
 
             if ($reservation['statut'] !== 'CONFIRMEE') {
                 $db->exec('ROLLBACK');
+                $transactionOuverte = false;
                 return ['erreur' => 'Cette réservation est déjà annulée.'];
             }
 
             if ($dateAnnulation >= $reservation['depart']) {
                 $db->exec('ROLLBACK');
+                $transactionOuverte = false;
                 return ['erreur' => 'Impossible d’annuler le jour du départ ou après.'];
             }
 
             $joursAvantArrivee = Dates::ecartJours($dateAnnulation, $reservation['arrivee']);
             $pourcentage = self::pourcentage(
                 $joursAvantArrivee,
-                self::arriveeEnHauteSaison($reservation['arrivee'])
+                Saison::estHaute($reservation['arrivee'])
             );
-            $penalite = (int) round(
-                (int) $reservation['net'] * $pourcentage / 100,
-                0,
-                PHP_ROUND_HALF_UP
-            );
+            $penalite = intdiv((int) $reservation['net'] * $pourcentage + 50, 100);
             $remboursement = max(0, (int) $reservation['verse'] - $penalite);
             $resteDu = max(0, $penalite - (int) $reservation['verse']);
 
@@ -71,10 +71,12 @@ final class Annulation
 
             if ($miseAJour->rowCount() !== 1) {
                 $db->exec('ROLLBACK');
+                $transactionOuverte = false;
                 return ['erreur' => 'Cette réservation a déjà été annulée.'];
             }
 
             $db->exec('COMMIT');
+            $transactionOuverte = false;
 
             return [
                 'penalite' => $penalite,
@@ -82,8 +84,8 @@ final class Annulation
                 'reste_du' => $resteDu,
             ];
         } catch (Throwable $erreur) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
+            if ($transactionOuverte) {
+                $db->exec('ROLLBACK');
             }
             throw $erreur;
         }
@@ -105,12 +107,4 @@ final class Annulation
         return 100;
     }
 
-    private static function arriveeEnHauteSaison(string $arrivee): bool
-    {
-        $jourAnnee = substr($arrivee, 5);
-
-        return ($jourAnnee >= '07-15' && $jourAnnee <= '09-15')
-            || $jourAnnee >= '12-15'
-            || $jourAnnee <= '01-05';
-    }
 }
