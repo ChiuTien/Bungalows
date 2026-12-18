@@ -2,7 +2,7 @@
 
 **Nom et prénom :** CHIU TIEN Mandresy Christian
 **Numéro étudiant :** ETU003914
-**Binôme avec :** RAELISON Onympanahy Vanella (ETU004135)
+**Binôme avec :** RAELISON ONIMPANAHY Vanella (ETU004135)
 
 ## Mode d'emploi
 
