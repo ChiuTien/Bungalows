@@ -45,8 +45,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | `5b15698` |
-| 2 | `niveau-2` | |
-| 3 | `niveau-3` | |
+| 2 | `niveau-2` | `bcafdf8`|
+| 3 | `niveau-3` |`8d9b13f` |
 (R5) | `e90d41b` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
 | 5 | 18/12 12h50 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `18f7a5d` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
 
