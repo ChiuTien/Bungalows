@@ -13,8 +13,10 @@
 
 ## Architecture choisie
 
+- `Bungalows\DateController` : contrôle les dates (R1) et la capacité (R3).
 - `Bungalows\Disponibilite` : vérifie en base les réservations confirmées et les périodes de fermeture qui chevauchent un séjour.
 - `Bungalows\Validite` : produit les refus R4 sur le nombre d'adultes et la durée, à appeler après la validation des dates (R1).
+- `POST /devis` : orchestre R1 à R4 et affiche les refus ou « Demande acceptable ».
 
 ## Cas limites repérés (au moins 5)
 
@@ -30,6 +32,10 @@
 | 8 | R4 | Séjour de 31 nuits | Refusé | Test direct de `Validite::erreursR4` |
 | 9 | R4 | Aucun adulte | Refusé | Test direct de `Validite::erreursR4` |
 | 10 | R4 | Aucun adulte et 31 nuits | Les deux refus sont renvoyés | Test direct de `Validite::erreursR4` |
+| 11 | R1 | Date d'arrivée invalide avec aussi 0 adulte et plus de 30 nuits | Seul le refus de date est affiché | Test HTTP de `POST /devis` |
+| 12 | R3/R4 | Capacité dépassée et séjour de plus de 30 nuits | Les deux refus sont affichés | Test HTTP de `POST /devis` |
+| 13 | R1–R4/R2 | Demande valide sur Vanille, 10–13 février | « Demande acceptable » | Test HTTP de `POST /devis` |
+| 14 | R2 | Ylang, 14–16 janvier (réservation existante) | Refusé comme indisponible | Test HTTP de `POST /devis` |
 
 ## Table de décision de l'annulation
 

@@ -5,6 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\DateController;
+use Bungalows\Dates;
+use Bungalows\Disponibilite;
+use Bungalows\Validite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -52,8 +56,60 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
+Flight::route('POST /devis', function (): void {
+    $d = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+    $erreurs = [];
+
+    $dateController = new DateController();
+    $erreurDate = $dateController->VerificationDate($d, $jour);
+
+    if ($erreurDate !== null) {
+        $erreurs[] = $erreurDate;
+    } else {
+        $requete = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
+        $requete->execute(['id' => $d['id_bungalow']]);
+        $bungalow = $requete->fetch();
+
+        if ($bungalow === false) {
+            $erreurs[] = 'Le bungalow demandé n’existe pas.';
+        } else {
+            $erreurCapacite = $dateController->VerificationCapacite($bungalow, $d);
+            if ($erreurCapacite !== null) {
+                $erreurs[] = $erreurCapacite;
+            }
+        }
+
+        $nuits = Dates::ecartJours($d['arrivee'], $d['depart']);
+        $erreurs = array_merge(
+            $erreurs,
+            Validite::erreursR4($d['adultes'], $nuits)
+        );
+
+        if (
+            $erreurs === []
+            && !Disponibilite::estDisponible(
+                $db,
+                $d['id_bungalow'],
+                $d['arrivee'],
+                $d['depart']
+            )
+        ) {
+            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
+        }
+    }
+
+    page([
+        'saisie' => $d,
+        'jour' => $jour,
+        'resultat' => $erreurs === [] ? null : ['erreurs' => $erreurs],
+        'message' => $erreurs === []
+            ? ['type' => 'ok', 'texte' => 'Demande acceptable']
+            : null,
+    ]);
+});
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 

@@ -1,5 +1,12 @@
-<?php 
-class DateController{
+<?php
+declare(strict_types=1);
+
+namespace Bungalows;
+
+use DateTime;
+
+class DateController
+{
     public function VerificationDate($reservation, $dateDuJour)
     {
         $arrivee = $reservation['arrivee'];
